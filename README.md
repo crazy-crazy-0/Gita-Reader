@@ -7,6 +7,19 @@ Switching language changes **everything at once**: interface, chapter names and 
 verse translation, and the commentary list — because each language has its own set of
 commentators in the source dataset.
 
+## Documentation
+
+Detailed notes live in [`docs/`](docs/README.md):
+
+| Page | Contents |
+|---|---|
+| [Architecture](docs/01-architecture.md) | MVVM and unidirectional data flow, dependency graph, why no Hilt or Room |
+| [Data and assets](docs/02-data-and-assets.md) | Asset layout, JSON schema, version registry, the 719-vs-700 numbering rule |
+| [Recitation audio](docs/03-audio-recitation.md) | Source and licence, why it is not committed, manifest, playback rules |
+| [Build and release](docs/04-build-and-release.md) | Pinned toolchain, local build, CI workflow, signing and versioning |
+| [Data quality](docs/05-data-quality.md) | OCR damage in the English source, the Odia caveat, known edge cases |
+| [Contributing](docs/06-contributing.md) | Adding a language, a commentator, or regenerating the Odia layer |
+
 ---
 
 ## What is inside
