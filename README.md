@@ -9,16 +9,21 @@ commentators in the source dataset.
 
 ## Documentation
 
-Detailed notes live in [`docs/`](docs/README.md):
+Full documentation is in **[the wiki](https://github.com/crazy-crazy-0/Gita-Reader/wiki)**, mirrored
+in [`docs/`](docs/Home.md) so it stays versioned with the code.
 
-| Page | Contents |
+| Page | What you will find |
 |---|---|
-| [Architecture](docs/01-architecture.md) | MVVM and unidirectional data flow, dependency graph, why no Hilt or Room |
-| [Data and assets](docs/02-data-and-assets.md) | Asset layout, JSON schema, version registry, the 719-vs-700 numbering rule |
-| [Recitation audio](docs/03-audio-recitation.md) | Source and licence, why it is not committed, manifest, playback rules |
-| [Build and release](docs/04-build-and-release.md) | Pinned toolchain, local build, CI workflow, signing and versioning |
-| [Data quality](docs/05-data-quality.md) | OCR damage in the English source, the Odia caveat, known edge cases |
-| [Contributing](docs/06-contributing.md) | Adding a language, a commentator, or regenerating the Odia layer |
+| [Home](docs/Home.md) | Overview, coverage per language, install, licences |
+| [User Interface](docs/User-Interface.md) | Screen by screen, navigation graph, state rules, theming, text scaling |
+| [Architecture](docs/Architecture.md) | Layers, every class and its responsibility, request lifecycles, threading, why no Hilt or Room |
+| [Data and Assets](docs/Data-and-Assets.md) | Full JSON schema, the version registry, the numbering invariant with a worked example |
+| [Recitation Audio](docs/Recitation-Audio.md) | Corpus and licensing, the fetch pipeline, `PlaybackController` internals and state machine |
+| [Build and Release](docs/Build-and-Release.md) | Toolchain with reasons, Gradle config explained, the CI workflow annotated, versioning |
+| [Data Quality](docs/Data-Quality.md) | OCR damage with examples, the Odia caveat, the bugs found and fixed |
+| [Contributing](docs/Contributing.md) | Adding a language or commentator, regenerating Odia, conventions, PR checklist |
+| [Troubleshooting](docs/Troubleshooting.md) | Every build error encountered, with cause and fix |
+| [Roadmap](docs/Roadmap.md) | What is deliberately missing and what should come next |
 
 ---
 
