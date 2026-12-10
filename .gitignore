@@ -1,0 +1,29 @@
+# Gradle / Android build output
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+
+# Local machine configuration
+local.properties
+*.iml
+.idea/
+.DS_Store
+
+# Build artefacts
+*.apk
+*.aab
+
+# JVM crash logs
+hs_err_pid*.log
+core.*
+
+# Recitation audio (~116 MB) is not committed: tools/fetch_audio.py downloads it
+# into build/audio-src and tools/build_audio_assets.py copies it into assets.
+# The CI workflow does both steps before assembling the APK.
+build/audio-src/
+build/audio-tree.json
+app/src/main/assets/audio/

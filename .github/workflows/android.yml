@@ -1,0 +1,96 @@
+name: Build APK
+
+# Every push to main builds a fresh APK and publishes it as a GitHub Release.
+# You can also run it by hand from the Actions tab.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # The 701 recitations are not committed (they would add ~116 MB to every
+      # clone). They are fetched from gita/gita and cached between runs.
+      - name: Cache recitation audio
+        uses: actions/cache@v4
+        with:
+          path: build/audio-src
+          key: audio-${{ hashFiles('tools/fetch_audio.py') }}
+          restore-keys: audio-
+
+      - name: Fetch recitation audio
+        run: |
+          for attempt in 1 2 3 4; do
+            if python3 tools/fetch_audio.py 600; then
+              echo "all 701 recitations present"
+              exit 0
+            fi
+            echo "attempt $attempt incomplete, retrying"
+          done
+          echo "could not download the full audio corpus" >&2
+          exit 1
+
+      - name: Build audio assets and manifest
+        run: python3 tools/build_audio_assets.py
+
+      - name: Assemble debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Name the APK after the app version
+        id: apk
+        run: |
+          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -1)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          OUT="GitaReader-$VERSION.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$OUT"
+          echo "file=$OUT" >> "$GITHUB_OUTPUT"
+          echo "Built $OUT ($(du -h "$OUT" | cut -f1))"
+
+      - name: Upload APK as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GitaReader-${{ steps.apk.outputs.version }}
+          path: ${{ steps.apk.outputs.file }}
+          retention-days: 30
+
+      - name: Publish a GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ steps.apk.outputs.version }}-b${{ github.run_number }}"
+          NOTES="Automatic build from ${GITHUB_SHA:0:7} on $(date -u '+%d %b %Y, %H:%M UTC').
+
+          Install by opening the APK on your phone and allowing installs from unknown sources.
+
+          This is a debug-signed build: it installs and runs normally, but it is not
+          signed for store distribution."
+          gh release create "$TAG" "${{ steps.apk.outputs.file }}" \
+            --title "Gita Reader ${{ steps.apk.outputs.version }} (build ${{ github.run_number }})" \
+            --notes "$NOTES" \
+            --target "$GITHUB_SHA"
+          echo "Released $TAG"
